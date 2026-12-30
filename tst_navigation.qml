@@ -10,6 +10,10 @@ Item {
   property bool dmenuActive: false
   property bool cursorActive: true
   property bool swallow: false
+  property bool deleteConfirmOpen: false
+  property bool moving: false
+  property bool previewing: false
+  property string selectedFile: "/a"
   property int selectedIndex: 3
   property int clears: 0
   property string filterText: ""
@@ -37,7 +41,7 @@ Item {
     when: windowShown
 
     function initTestCase() { input.forceActiveFocus() }
-    function init() { menu.calls = []; menu.clears = 0; menu.swallow = false; menu.cursorActive = true; menu.filterText = input.text = "" }
+    function init() { menu.calls = []; menu.clears = 0; menu.swallow = menu.deleteConfirmOpen = menu.moving = menu.previewing = false; menu.selectedFile = "/a"; menu.cursorActive = true; menu.filterText = input.text = "" }
     function press(letters) { for (var i = 0; i < letters.length; i++) keyClick(letters[i], Qt.ControlModifier) }
 
     function test_moves() {
@@ -57,7 +61,33 @@ Item {
       compare(input.text, "jk")
       compare(menu.calls, ["select 1"])
     }
+    function test_space_previews_after_moving() {
+      keyClick(Qt.Key_Space)
+      compare(input.text, " ")
+      press("j")
+      keyClick(Qt.Key_Space)
+      verify(menu.previewing)
+      menu.calls = []
+      menu.selectedFile = ""
+      keyClick(Qt.Key_Down); keyClick("j"); keyClick("k"); press("j")
+      compare(menu.calls, ["select 1", "select 1", "select -1", "select 1"])
+      verify(menu.previewing)
+      menu.selectedFile = "/b"
+      keyClick(Qt.Key_Escape)
+      verify(!menu.previewing)
+      keyClick(Qt.Key_Space)
+      keyClick(Qt.Key_Space)
+      verify(!menu.previewing)
+      compare(input.text, " ")
+    }
+    function test_space_types_without_a_file() {
+      menu.selectedFile = ""
+      keyClick(Qt.Key_Down)
+      keyClick(Qt.Key_Space)
+      compare(input.text, " ")
+      verify(!menu.previewing)
+    }
     function test_inactive_cursor_settles() { menu.cursorActive = false; press("l"); compare(menu.calls, ["settle"]) }
-    function test_dialog_keeps_keys() { menu.swallow = true; press("jl"); compare(menu.calls, []) }
+    function test_dialog_keeps_keys() { menu.swallow = menu.deleteConfirmOpen = menu.moving = true; press("jl"); keyClick(Qt.Key_Space); compare(menu.calls, []); verify(!menu.previewing) }
   }
 }

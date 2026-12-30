@@ -14,6 +14,13 @@ Stock.Menu {
   property var found: []
   property var recent: []
   readonly property string home: Quickshell.env("HOME")
+  property bool moving: false
+  property bool previewing: false
+  readonly property var selectedRow: opened && !dmenuActive && displayRows[selectedIndex] || null
+  readonly property string selectedFile: {
+    var origin = selectedRow && items[selectedRow.itemId] ? items[selectedRow.itemId].origin : null
+    return origin && origin.kind === "file" ? home + "/" + origin.line : ""
+  }
 
   cardWidth: Commons.Style.space(dmenuActive ? dmenuWidth : activeMenu === "root" || wideMenus[activeMenu] === true ? 520 : 300)
 
@@ -74,6 +81,7 @@ Stock.Menu {
   }
 
   onOpenedChanged: {
+    moving = previewing = false
     if (!opened || refreshLists.running) return
     var files = recent.filter(function(origin) { return origin.kind === "file" }).map(function(origin) { return origin.line })
     refreshLists.command = ["bash", searchScript, "refresh"].concat(files)
@@ -81,6 +89,7 @@ Stock.Menu {
   }
 
   onFilterTextChanged: {
+    moving = previewing = false
     if (dmenuActive) return
     var query = activeMenu === "root" ? filterText.trim() : ""
     wanted = Logic.request(activeMenu === "root" ? filterText : "")
@@ -90,7 +99,9 @@ Stock.Menu {
     else pause.stop()
   }
 
-  NavigationKeys { menu: launcher }
+  NavigationKeys { id: keys; menu: launcher }
+
+  Preview { menu: launcher; field: keys.field; open: launcher.previewing; row: launcher.selectedRow; path: open ? launcher.selectedFile : "" }
 
   Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
 

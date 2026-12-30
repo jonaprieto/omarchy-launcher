@@ -55,6 +55,13 @@ assert.strictEqual(L.unique(L.recentRows(recent, "lean", "/h").concat(L.foundRow
 assert.deepStrictEqual(L.parseRecent("{broken"), [])
 assert.deepStrictEqual(L.parseRecent('[null,{"kind":"x","line":"y"},{"kind":"app","line":"apps.z"}]'), [{ kind: "app", line: "apps.z" }])
 
+const palette = L.parsePalette('accent = "#111111"\nred = "#ff0000"\nbright_blue = "#0000ff"\n')
+assert.strictEqual(L.styledCode("\x1b[31ma <b>\x1b[0m\n&\x1b[94mc\x1b[39md", palette), '<font color="#ff0000">a&nbsp;&lt;b&gt;</font><br>&amp;<font color="#0000ff">c</font>d')
+assert.strictEqual(L.styledCode("\x1b[38;2;31;31;31ma\x1b[48;5;1mb", palette), "ab")
+assert(!/!\[|<img/i.test(L.safeMarkdown('![a](https://x.y/z) [![b](https://x.y)](u) ![c][d] ![e\n](https://x.y) <img src="https://x.y"> 1 < 2')))
+assert.strictEqual(L.safeMarkdown("# Title\n[![Version](https://x.y)](https://a.b) 1 < 2"), "# Title\n[Version](https://a.b) 1 < 2")
+assert.strictEqual(L.parsePreview("broken"), null)
+
 const home = fs.mkdtempSync(path.join(os.tmpdir(), "launcher-"))
 try {
   fs.mkdirSync(path.join(home, "papers"))
@@ -68,6 +75,28 @@ try {
   assert(!fs.existsSync(path.join(home, "owned")))
 
   assert.deepStrictEqual(search("refresh", "papers", "nope"), ["nope"])
+
+  const preview = (name, body) => {
+    const file = path.join(home, name)
+    if (body !== undefined) fs.writeFileSync(file, body)
+    return L.parsePreview(execFileSync("bash", [path.join(__dirname, "preview.sh"), file], { env: { ...process.env, XDG_RUNTIME_DIR: path.join(home, ".run") }, encoding: "utf8" }))
+  }
+  assert.deepStrictEqual([preview("papers").kind, preview("papers").body], ["folder", "budget report.pdf\n"])
+  assert.deepStrictEqual([preview("a.md", "# Hi").kind, preview("a.md").body, preview("a.md").bytes], ["markdown", "# Hi", 4])
+  assert(preview("a.py", "def f():\n    return 1\n").body.includes("\x1b["))
+  assert.strictEqual(preview("$(touch owned) 'x'.txt", "hello").kind, "code")
+  assert.strictEqual(preview("blob", Buffer.from([0, 1, 2, 255])).kind, "other")
+  assert.strictEqual(preview("fake.pdf", "%PDF-1.4 broken\0").kind, "other")
+  const dot = preview("dot.png", Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64"))
+  assert.deepStrictEqual([dot.kind, dot.body], ["image", path.join(home, "dot.png")])
+  const page = preview("page.pdf", `%PDF-1.1
+1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj
+2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj
+3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 99 99]>>endobj
+trailer<</Root 1 0 R>>`)
+  assert.strictEqual(page.kind, "image")
+  assert(fs.statSync(page.body).size > 0)
+  assert(!fs.existsSync(path.join(home, "owned")))
 
   const profile = path.join(home, "config/google-chrome/Default")
   fs.mkdirSync(profile, { recursive: true })

@@ -214,6 +214,49 @@ function unique(rows) {
   })
 }
 
+function parsePreview(output) {
+  var parts = /^(\w+)\n(\d+)\n(\d+)\n([\s\S]*)$/.exec(String(output))
+  return parts ? { kind: parts[1], bytes: Number(parts[2]), modified: Number(parts[3]) * 1000, body: parts[4] } : null
+}
+
+function safeMarkdown(text) {
+  return String(text).replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/!(?=\[)/g, "").replace(/<(?=[a-z\/!?])/gi, "<\u200b")
+}
+
+function parsePalette(toml) {
+  var names = ["", "red", "green", "yellow", "blue", "magenta", "cyan", "", "muted", "bright_red", "bright_green", "bright_yellow", "bright_blue", "bright_magenta", "bright_cyan", ""]
+  var colors = {}
+  String(toml).replace(/^(\w+)\s*=\s*"(#[0-9a-f]{6})"/gim, function(line, name, color) { colors[name] = color })
+  return names.map(function(name) { return colors[name] || "" })
+}
+
+function ansiColor(codes, palette, current) {
+  for (var i = 0; i < codes.length; i++) {
+    var code = Number(codes[i])
+    if (code === 0 || code === 39) current = ""
+    else if (code >= 30 && code <= 37) current = palette[code - 30] || ""
+    else if (code >= 90 && code <= 97) current = palette[code - 82] || ""
+    else if (code === 38 || code === 48) {
+      if (code === 38 && codes[i + 1] === "5") current = palette[codes[i + 2]] || ""
+      i += codes[i + 1] === "5" ? 2 : 4
+    }
+  }
+  return current
+}
+
+function styledCode(text, palette) {
+  var color = ""
+  return String(text).split(/(\x1b\[[\d;]*m)/).map(function(piece) {
+    var codes = /^\x1b\[([\d;]*)m$/.exec(piece)
+    if (codes) {
+      color = ansiColor(codes[1].split(";"), palette, color)
+      return ""
+    }
+    var safe = piece.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/ /g, "&nbsp;").replace(/\r?\n/g, "<br>")
+    return color && safe ? '<font color="' + color + '">' + safe + "</font>" : safe
+  }).join("")
+}
+
 if (typeof module !== "undefined") {
-  module.exports = { arithmetic, address, pageQuery, request, fuzzy, instantRows, foundRows, stillMatching, parseRecent, remember, recentBoost, recentRows, unique }
+  module.exports = { arithmetic, address, pageQuery, request, fuzzy, instantRows, foundRows, stillMatching, parseRecent, remember, recentBoost, recentRows, unique, parsePreview, safeMarkdown, parsePalette, styledCode }
 }

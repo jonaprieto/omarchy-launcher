@@ -41,11 +41,11 @@ jobs:
     container: archlinux:latest
     timeout-minutes: 10
     steps:
-      - run: pacman -Syu --noconfirm fd fzf nodejs qt6-declarative sqlite
+      - run: pacman -Syu --noconfirm bat fd file fzf nodejs poppler qt6-declarative sqlite
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - name: Test search, maths and ranking
+      - name: Test search, maths, ranking and previews
         run: node test_launcher.js
       - name: Get Omarchy's search field
         run: |
@@ -56,4 +56,4 @@ jobs:
       - name: Parse QML and Bash
         run: |
           for file in *.qml; do /usr/lib/qt6/bin/qmlformat "$file" >/dev/null; done
-          bash -n search.sh
+          for file in *.sh; do bash -n "$file"; done

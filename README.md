@@ -6,7 +6,7 @@
 [![Test](https://github.com/jonaprieto/omarchy-launcher/actions/workflows/test.yml/badge.svg)](https://github.com/jonaprieto/omarchy-launcher/actions/workflows/test.yml)
 [![License: MIT](https://badgen.net/badge/license/MIT/blue)](LICENSE)
 
-Find files, do math and open web pages from the [Omarchy](https://omarchy.org) menu. Everything the menu already does stays the same.
+Find and preview files, do math and open web pages from the [Omarchy](https://omarchy.org) menu. Everything the menu already does stays the same.
 
 <img src="screenshot.png" alt="Searching for thesis lists files, folders and visited pages. Below, a calculation shows its result." width="520">
 
@@ -17,6 +17,8 @@ omarchy plugin add https://github.com/jonaprieto/omarchy-launcher.git --enable
 ```
 
 The plugin takes the place of the Omarchy menu and its bar icon, and opens with the same shortcut, **Super+Space**. It was tested with Omarchy 4.6.3.
+
+There is nothing else to install. The plugin uses `fd`, `fzf`, `sqlite`, `bat`, `poppler`, `ffmpegthumbnailer` and `wl-clipboard`, which come with Omarchy.
 
 ## Use
 
@@ -41,12 +43,23 @@ The math understands `+ - * / % ^` and parentheses.
 | **Ctrl+J** / **Ctrl+K** | Down / up |
 | **Ctrl+D** / **Ctrl+U** | Six rows down / up. With text typed, Ctrl+U clears it. |
 | **Ctrl+L** / **Ctrl+H** | Open / go back |
+| **Space** | Preview the selected file, once you have moved |
 
 The arrows, Enter and Esc work as in the Omarchy menu.
 
+## Preview
+
+Move to a file with the arrows or **Ctrl+J**, then press **Space**. The list stays beside the preview: press **j** and **k**, or the arrows, to see the next and previous results. Enter opens the file. Space or Esc closes the preview.
+
+Before you move, Space types a space as usual.
+
+<img src="preview.png" alt="Results for thesis on the left, with analysis.py selected and its code in colour on the right" width="800">
+
+It shows pictures, the first page of a PDF, a frame of a video, formatted Markdown, code in the colours of your theme, and what is in a folder. Other files show only their size and date. Images inside Markdown are left out, so a preview never loads anything from the web.
+
 ## What it reads
 
-- **Files:** the names of everything in your home folder, except inside `.git`, `node_modules` and `__pycache__`. It does not read what the files contain.
+- **Files:** the names of everything in your home folder, except inside `.git`, `node_modules` and `__pycache__`. It reads what a file contains only when you preview it.
 - **Web pages:** the history of Chrome, Chromium and Brave. Firefox is not supported.
 
 The lists are rebuilt each time you open the launcher and stay in `$XDG_RUNTIME_DIR/omarchy-launcher`, which is emptied when you log out. The last 200 things you opened are in `~/.local/state/omarchy/launcher-recent.json`. Delete that file and restart the shell to forget them. The plugin sends nothing over the network.
@@ -82,4 +95,4 @@ omarchy plugin validate "$PWD"
 
 ## License
 
-[MIT](LICENSE), the same as Omarchy.
+[MIT](LICENSE), the same as Omarchy, whose menu this plugin builds on.

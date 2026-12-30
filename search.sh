@@ -51,6 +51,7 @@ case "$kind" in
 all) files "$1"; pages "$1" ;;
 pages) pages "$1" ;;
 refresh)
+  rm -rf "$cache/previews"
   save files &
   save hidden &
   save pages &

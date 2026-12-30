@@ -1,5 +1,6 @@
 {
   "tooltip": "Launcher %1",
   "copy": "Enter lo copia",
-  "open": "Abrir en el navegador"
+  "open": "Abrir en el navegador",
+  "noPreview": "Sin vista previa"
 }
