@@ -21,7 +21,7 @@ list_pages() {
   local config="${XDG_CONFIG_HOME:-$HOME/.config}" database
   for database in "$config"/{google-chrome,chromium,BraveSoftware/Brave-Browser}/*/History; do
     [[ -f $database ]] || continue
-    sqlite3 -separator $'\t' "file:$database?immutable=1" \
+    sqlite3 -readonly -cmd '.timeout 5000' -separator $'\t' "$database" \
       "select last_visit_time, replace(replace(title, char(9), ' '), char(10), ' '), url from urls
        where hidden = 0 and url like 'http%' order by last_visit_time desc limit 20000" 2>/dev/null
   done | sort -rn | cut -f2- | awk -F '\t' '!seen[$2]++'

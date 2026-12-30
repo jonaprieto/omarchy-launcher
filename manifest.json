@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "jonaprieto.launcher",
   "name": "Launcher",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "author": "jonaprieto",
   "description": "The Omarchy menu with file search, previews, a calculator and web pages",
   "kinds": ["menu", "bar-widget"],
