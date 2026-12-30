@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "jonaprieto.launcher",
+  "name": "Launcher",
+  "version": "0.1.0",
+  "author": "jonaprieto",
+  "description": "The Omarchy menu with file search, a calculator and web pages",
+  "kinds": ["menu", "bar-widget"],
+  "keepLoaded": true,
+  "entryPoints": { "menu": "Launcher.qml", "barWidget": "BarWidget.qml" },
+  "barWidget": { "displayName": "Launcher", "description": "Opens the launcher", "category": "Compositor", "allowMultiple": false },
+  "omarchy": { "clonedFrom": "omarchy.menu" }
+}
