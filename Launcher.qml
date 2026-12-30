@@ -90,6 +90,8 @@ Stock.Menu {
     else pause.stop()
   }
 
+  NavigationKeys { menu: launcher }
+
   Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
 
   Timer { id: pause; interval: 100; onTriggered: launcher.startSearch() }
