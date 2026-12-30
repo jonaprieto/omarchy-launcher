@@ -9,7 +9,6 @@ import "Launcher.js" as Logic
 Stock.Menu {
   id: launcher
 
-  readonly property string version: manifest ? String(manifest.version || "") : ""
   readonly property string searchScript: String(Qt.resolvedUrl("search.sh")).replace(/^file:\/\//, "")
   property var wanted: null
   property var found: []
@@ -17,11 +16,6 @@ Stock.Menu {
   readonly property string home: Quickshell.env("HOME")
 
   cardWidth: Commons.Style.space(dmenuActive ? dmenuWidth : activeMenu === "root" || wideMenus[activeMenu] === true ? 520 : 300)
-
-  function item(id) {
-    var entry = launcher.items[id] || null
-    return entry && id === "root" ? Object.assign({}, entry, { title: strings.t("title").arg(launcher.version) }) : entry
-  }
 
   function parentPathFor(id) {
     var entry = launcher.items[id]

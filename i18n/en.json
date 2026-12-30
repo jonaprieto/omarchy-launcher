@@ -1,5 +1,5 @@
 {
-  "title": "Launcher %1 · files, math, web",
+  "tooltip": "Launcher %1",
   "copy": "Enter copies it",
   "open": "Open in the browser"
 }
